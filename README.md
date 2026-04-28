@@ -1,6 +1,6 @@
-# NPU Content Authenticity Analyzer
+# Content Authenticity Detector — NPU-Accelerated 🔍
 
-A Surface Copilot+ PC prototype that uses the Neural Processing Unit (NPU) via ONNX Runtime DirectML to analyze whether text, images, and video content is real or AI-generated — entirely on-device with zero cloud dependencies.
+An on-device AI demo for detecting AI-generated vs. authentic content across text, images, and video. Powered by NPU-accelerated inference via ONNX Runtime DirectML on Surface Copilot+ PCs.
 
 ## On-Device AI Prototypes & Sample Code
 
@@ -52,51 +52,43 @@ By using this repository, you acknowledge that it contains illustrative prototyp
 
 ---
 
-## Color Coding
-
-| Color  | Meaning                          |
-|--------|----------------------------------|
-| 🔵 Blue   | High probability content is **real** |
-| 🟡 Yellow | Content is **questionable**       |
-| 🔴 Red    | Content is likely **AI-generated** |
-
-## Requirements
-
-- Windows 11 with a Copilot+ PC (Snapdragon X, Intel Core Ultra, or AMD Ryzen AI)
-- Python 3.10+
-- NPU drivers installed (DirectML-compatible)
-
 ## Quick Start
 
-```bash
-# 1. Create a virtual environment
-python -m venv .venv
-.venv\Scripts\activate
-
-# 2. Install dependencies
+```powershell
+# Install dependencies:
 pip install -r requirements.txt
 
-# 3. Download / create ONNX models
+# Set up models:
 python setup_models.py
 
-# 4. Run the application
-python run.py
+# Run the app:
+python run.py       # opens at http://localhost:8000
 ```
 
-Open your browser to **http://localhost:8000** to use the analyzer.
+## Prerequisites
+
+- **Windows 11 Copilot+ PC** with NPU support
+- **Python 3.10+**
+- **ONNX Runtime** with DirectML backend
+
+## Features
+
+| Feature | Description |
+|---------|-------------|
+| **Text Analysis** | AI-generated text detection via MLP classifier |
+| **Image Analysis** | Real vs. AI-generated image detection via MobileNetV2 |
+| **Video Analysis** | Frame-by-frame content authenticity analysis |
+| **Color-Coded Results** | Blue (real), Yellow (questionable), Red (AI-generated) |
 
 ## Architecture
 
-- **Backend**: FastAPI with ONNX Runtime DirectML for NPU-accelerated inference
-- **Frontend**: Responsive web UI with real-time analysis results
-- **Models** (loaded on NPU at startup):
-  - **MobileNetV2** — Pre-trained ImageNet classifier; output-distribution statistics (entropy, confidence) serve as an image AI-detection signal
-  - **Text Classifier MLP** — Small fully-connected network scoring text features on NPU
-- **Analysis Engines**:
-  - **Text**: Vocabulary richness, sentence variance, repetition patterns, Zipf's law fit, punctuation diversity + NPU neural-network scoring
-  - **Image**: MobileNetV2 NPU inference, FFT frequency analysis, noise patterns, color distribution, edge coherence, metadata signals, texture regularity
-  - **Video**: Frame extraction with per-frame image analysis and temporal consistency
+- **Backend**: FastAPI
+- **Models**: MobileNetV2 (images), Custom MLP (text) — both via ONNX Runtime DirectML
+- **NPU Acceleration**: DirectML backend routes inference to the NPU
+- **Frontend**: JavaScript with real-time result visualization
 
-## NPU Acceleration
+## Demo Experience
 
-The analyzer loads ONNX models into inference sessions on the DirectML execution provider at startup. MobileNetV2 (14 MB) runs real forward-pass inference on every image analyzed, and a text classifier MLP runs on every text input. If no NPU is available, it gracefully falls back to CPU execution. The UI shows the current execution provider and loaded models in real time.
+See `DEMO_PITCH.md` for a guided demo walkthrough.
+
+**The key demo moment:** Feed the detector a mix of real and AI-generated content — text, images, video. Watch the NPU classify each in real-time with color-coded confidence scores. All analysis happens on-device.
